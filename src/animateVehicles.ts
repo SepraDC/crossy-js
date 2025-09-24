@@ -1,0 +1,36 @@
+import * as THREE from "three";
+import { metadata as rows } from "./components/Map";
+import { maxTileIndex, minTileIndex, tileSize } from "./constants";
+
+const clock = new THREE.Clock();
+
+export function animateVehicles(): void {
+	const delta = clock.getDelta();
+
+	rows.forEach((rowData) => {
+		if (
+			rowData.type === "car" ||
+			rowData.type === "truck" ||
+			rowData.type === "motorcycle"
+		) {
+			const beginingOfRow = (minTileIndex - 2) * tileSize;
+			const endOfRow = (maxTileIndex + 2) * tileSize;
+
+			rowData.vehicles.forEach(({ ref }) => {
+				if (!ref) throw new Error("Vehicle reference not found");
+
+				if (rowData.direction) {
+					ref.position.x =
+						ref.position.x > endOfRow
+							? beginingOfRow
+							: ref.position.x + rowData.speed * delta;
+				} else {
+					ref.position.x =
+						ref.position.x < beginingOfRow
+							? endOfRow
+							: ref.position.x - rowData.speed * delta;
+				}
+			});
+		}
+	});
+}
